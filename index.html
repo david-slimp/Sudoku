@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sudoku</title>
+    <link rel="icon" type="image/x-icon" href="./favicon.ico" />
+    <link rel="stylesheet" href="./src/styles/style.css" />
+  </head>
+  <body>
+    <header class="app-header" aria-label="Game Header">
+      <h1 class="app-title">Sudoku <span class="version">v0.0.2</span></h1>
+      <div class="controls" role="group" aria-label="Game Controls">
+        <label for="difficulty" class="sr-only">Difficulty</label>
+        <select id="difficulty" aria-label="Select difficulty">
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+          <option value="evil">Evil</option>
+        </select>
+        <button id="new-game" type="button" aria-label="Start new game">New Game</button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <canvas id="board" width="600" height="600" aria-label="Sudoku board" role="img"></canvas>
+    </main>
+
+    <footer class="app-footer">
+      <p>Tips: Click a cell, type 1–9 to place. 0/Delete to clear. Clues are locked.</p>
+    </footer>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+# Sudoku
+Sudoku — a modern, player-first Sudoku for the web. Fast generation, smooth play on desktop and mobile, and a clean canvas UI.
+
+## Terminology (Player-Centric)
+
+- Puzzle: A solvable, not-yet-won Sudoku board presented to the player.
+- Solved: A puzzle the player has completed (the current board exactly matches the solution).
+
+## Play
+
+- Choose a difficulty and start a new puzzle.
+- Click/tap a cell to select; press 1–9 to place a digit; 0/Delete clears.
+- Win state triggers when the board matches the solution exactly.
+
+## Progress & Storage (Local Only)
+
+- The app may keep a small set of puzzles in memory during a session and optionally persist them to localStorage as JSON for future play.
+- It can track which puzzles you have already solved by storing a list of puzzle IDs.
+- Proposed localStorage keys (subject to change):
+  - sudoku.puzzles: JSON array of { id, difficulty, puzzle, solution?, lastPlayedAt }
+  - sudoku.solved: JSON array (or set-like) of solved puzzle IDs
+- No personal data; everything stays in your browser.
+
+## Development & Docs
+
+- Tech stack: HTML, CSS, TypeScript (Vite), Canvas 2D, Howler (SFX)
+- See [MVP.md](./MVP.md) for the detailed architecture, data model, algorithms, and backlog.
