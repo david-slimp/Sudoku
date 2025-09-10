@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.0.3] - 2025-09-10
+
+### Changed
+- Renamed 'evil' difficulty to 'rank-8' for better clarity and consistency
+
+### Added
+- New "Level-1" difficulty with 60-65 givens, designed for beginners and solvable using only Naked Singles strategy
+- Game service for loading puzzles from `valid_games.db` database
+- Game ID display in the UI
+- Win tracking with localStorage persistence
+- Support for loading random puzzles by difficulty
+- Unique game IDs for each puzzle
+
+### Removed
+- In-browser puzzle generation
+- Generator module and related code
+
+### Changed
+- Simplified main application code by removing generation features
+- Updated UI to show current game ID
+- Improved error handling for puzzle loading
+
 ## [0.0.2] - 2025-09-09
 
 ### Added

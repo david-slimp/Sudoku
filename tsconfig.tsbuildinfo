@@ -1,1 +1,1 @@
-{"root":["./src/main.ts","./src/audio/sfx.ts","./src/game/generator.ts","./src/game/solver.ts","./src/game/types.ts","./src/ui/renderer.ts"],"version":"5.9.2"}
+{"root":["./src/main.ts","./src/audio/sfx.ts","./src/game/gameService.ts","./src/game/solver.ts","./src/game/types.ts","./src/ui/renderer.ts"],"version":"5.9.2"}

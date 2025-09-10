@@ -4,23 +4,38 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sudoku</title>
-    <link rel="icon" type="image/x-icon" href="./favicon.ico" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="stylesheet" href="./src/styles/style.css" />
   </head>
   <body>
     <header class="app-header" aria-label="Game Header">
-      <h1 class="app-title">Sudoku <span class="version">v0.0.2</span></h1>
+      <div class="header-left">
+        <h1 class="app-title">Sudoku <span class="version">v0.0.3</span></h1>
+        <div id="game-id" class="game-id">Game ID: -</div>
+      </div>
       <div class="controls" role="group" aria-label="Game Controls">
         <label for="difficulty" class="sr-only">Difficulty</label>
         <select id="difficulty" aria-label="Select difficulty">
+          <option value="Level-1">Level-1</option>
           <option value="easy">Easy</option>
           <option value="medium">Medium</option>
           <option value="hard">Hard</option>
-          <option value="evil">Evil</option>
+          <option value="rank-8">Rank-8</option>
         </select>
         <button id="new-game" type="button" aria-label="Start new game">New Game</button>
       </div>
     </header>
+
+    <div id="notification" class="notification hidden">
+      <div class="notification-content">
+        <h2 id="notification-title">Title</h2>
+        <p id="notification-message">Message</p>
+        <div class="notification-buttons">
+          <button id="notification-close">Close</button>
+          <button id="new-game-notification">New Game</button>
+        </div>
+      </div>
+    </div>
 
     <main class="app-main">
       <canvas id="board" width="600" height="600" aria-label="Sudoku board" role="img"></canvas>

@@ -9,11 +9,16 @@ export type Board = Cell[][]; // 9x9
 export const N = 9 as const;
 export const BOX = 3 as const;
 
-export type Difficulty = 'easy' | 'medium' | 'hard' | 'evil';
+export type Difficulty = 'Level-1' | 'easy' | 'medium' | 'hard' | 'rank-8';
 
 export interface Selection { row: number; col: number }
 
-export interface PuzzlePair { puzzle: Board; solution: Board }
+export interface PuzzlePair { 
+  puzzle: Board; 
+  solution: Board;
+  gid?: string;
+  difficulty?: Difficulty;
+}
 
 export function createEmptyBoard(): Board {
   const b: Board = [];
@@ -22,6 +27,16 @@ export function createEmptyBoard(): Board {
     b.push(row);
   }
   return b;
+}
+
+export function stringToBoard(s: string): Board {
+  const board = createEmptyBoard();
+  for (let i = 0; i < s.length && i < 81; i++) {
+    const row = Math.floor(i / 9);
+    const col = i % 9;
+    board[row][col] = parseInt(s[i], 10);
+  }
+  return board;
 }
 
 export function cloneBoard(src: Board): Board {
