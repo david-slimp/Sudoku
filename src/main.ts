@@ -1,4 +1,4 @@
-import { Board, Difficulty, Selection, boardsEqual, cloneBoard, stringToBoard } from './game/types';
+import { Board, Difficulty, Selection, cloneBoard, createEmptyBoard, stringToBoard } from './game/types';
 import { drawBoard, setupCanvas, cellFromPoint, Geometry } from './ui/renderer';
 import { play } from './audio/sfx';
 import { gameService } from './game/gameService';
@@ -14,6 +14,7 @@ interface AppState {
   puzzle: Board;
   solution: Board;
   board: Board;
+  notes: number[][]; // bitmask per cell for notes 1..9
   sel: Selection | null;
   geom: Geometry;
   difficulty: Difficulty;
@@ -45,13 +46,14 @@ async function newGame(state: AppState, difficulty: Difficulty): Promise<void> {
     state.puzzle = stringToBoard(game.puzzle);
     state.solution = stringToBoard(game.solution);
     state.board = cloneBoard(state.puzzle);
+    state.notes = createEmptyBoard();
     state.sel = null;
     state.difficulty = difficulty;
     state.currentGameId = game.gid;
     
     // Update game ID display
     updateGameIdDisplay(game.gid);
-    drawBoard(canvas, state.geom, state.board, state.puzzle, state.sel);
+    drawBoard(canvas, state.geom, state.board, state.puzzle, state.notes, state.sel);
     
   } catch (error) {
     const errorMsg = `Failed to load game: ${error instanceof Error ? error.message : 'Unknown error'}`;
@@ -197,15 +199,18 @@ function handleKey(state: AppState, e: KeyboardEvent): void {
   if (e.key >= '1' && e.key <= '9') {
     const v = Number(e.key);
     state.board[row][col] = v;
+    state.notes[row][col] = 0; // clear notes when placing a value
+    clearValueFromPeerNotes(state.notes, row, col, v);
     play('place');
   } else if (e.key === '0' || e.key === 'Delete' || e.key === 'Backspace') {
     state.board[row][col] = 0;
+    state.notes[row][col] = 0; // clear notes when removing a value
     play('toggle');
   } else {
     return;
   }
   e.preventDefault();
-  drawBoard(canvas, state.geom, state.board, state.puzzle, state.sel);
+  drawBoard(canvas, state.geom, state.board, state.puzzle, state.notes, state.sel);
   checkWinCondition(state);
 }
 
@@ -215,7 +220,8 @@ const geom = setupCanvas(canvas);
 const state: AppState = {
   puzzle: [], 
   solution: [], 
-  board: [], 
+  board: [],
+  notes: createEmptyBoard(),
   sel: null, 
   geom, 
   difficulty: getDifficulty(),
@@ -254,12 +260,80 @@ document.getElementById('new-game')?.addEventListener('click', () => {
 
 window.addEventListener('resize', () => {
   state.geom = setupCanvas(canvas);
-  drawBoard(canvas, state.geom, state.board, state.puzzle, state.sel);
+  drawBoard(canvas, state.geom, state.board, state.puzzle, state.notes, state.sel);
 });
 
 canvas.addEventListener('mousemove', (e) => {
   // hint user of cell under cursor by moving selection (no commit until click)
 });
+
+function pointToNoteHit(geom: Geometry, x: number, y: number): { row: number; col: number; digit: number } | null {
+  const { padding, cell } = geom;
+  const cx = x - padding;
+  const cy = y - padding;
+  if (cx < 0 || cy < 0) return null;
+  const col = Math.floor(cx / cell);
+  const row = Math.floor(cy / cell);
+  if (row < 0 || col < 0 || row >= 9 || col >= 9) return null;
+
+  const localX = cx - col * cell;
+  const localY = cy - row * cell;
+  const sub = cell / 3;
+  const noteCol = Math.floor(localX / sub);
+  const noteRow = Math.floor(localY / sub);
+  if (noteRow < 0 || noteRow > 2 || noteCol < 0 || noteCol > 2) return null;
+  const digit = noteRow * 3 + noteCol + 1; // 1..9
+  return { row, col, digit };
+}
+
+function toggleNote(notes: number[][], row: number, col: number, digit: number): void {
+  const bit = 1 << digit;
+  const current = notes[row][col] ?? 0;
+  notes[row][col] = current ^ bit;
+}
+
+const ALL_NOTES_MASK = 0b1111111110; // bits 1..9 set
+const noteBit = (v: number): number => 1 << v;
+
+function candidateNotes(board: Board, row: number, col: number): number {
+  if (board[row][col] !== 0) return 0;
+  let used = 0;
+  for (let c = 0; c < 9; c++) {
+    const v = board[row][c];
+    if (v) used |= noteBit(v);
+  }
+  for (let r = 0; r < 9; r++) {
+    const v = board[r][col];
+    if (v) used |= noteBit(v);
+  }
+  const br = Math.floor(row / 3) * 3;
+  const bc = Math.floor(col / 3) * 3;
+  for (let rr = br; rr < br + 3; rr++) {
+    for (let cc = bc; cc < bc + 3; cc++) {
+      const v = board[rr][cc];
+      if (v) used |= noteBit(v);
+    }
+  }
+  return ALL_NOTES_MASK & ~used;
+}
+
+function clearValueFromPeerNotes(notes: number[][], row: number, col: number, value: number): void {
+  const mask = ~noteBit(value);
+  for (let c = 0; c < 9; c++) {
+    if (c !== col) notes[row][c] = notes[row][c] & mask;
+  }
+  for (let r = 0; r < 9; r++) {
+    if (r !== row) notes[r][col] = notes[r][col] & mask;
+  }
+  const br = Math.floor(row / 3) * 3;
+  const bc = Math.floor(col / 3) * 3;
+  for (let rr = br; rr < br + 3; rr++) {
+    for (let cc = bc; cc < bc + 3; cc++) {
+      if (rr === row && cc === col) continue;
+      notes[rr][cc] = notes[rr][cc] & mask;
+    }
+  }
+}
 
 canvas.addEventListener('click', (e) => {
   const rect = canvas.getBoundingClientRect();
@@ -267,9 +341,50 @@ canvas.addEventListener('click', (e) => {
   const y = e.clientY - rect.top;
   const cell = cellFromPoint(state.geom, x, y);
   if (cell) {
-    state.sel = { row: cell.row, col: cell.col };
-    drawBoard(canvas, state.geom, state.board, state.puzzle, state.sel);
+    const sameCellSelected = state.sel && state.sel.row === cell.row && state.sel.col === cell.col;
+    const noteHit = pointToNoteHit(state.geom, x, y);
+    // Only allow notes on empty, non-clue cells when the cell is already selected
+    if (
+      sameCellSelected &&
+      noteHit &&
+      state.puzzle[cell.row][cell.col] === 0 &&
+      state.board[cell.row][cell.col] === 0
+    ) {
+      toggleNote(state.notes, noteHit.row, noteHit.col, noteHit.digit);
+    } else {
+      state.sel = { row: cell.row, col: cell.col };
+    }
+    drawBoard(canvas, state.geom, state.board, state.puzzle, state.notes, state.sel);
   }
+});
+
+canvas.addEventListener('auxclick', (e) => {
+  if (e.button !== 1) return; // only middle click
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const cell = cellFromPoint(state.geom, x, y);
+  if (!cell) return;
+  e.preventDefault();
+
+  const { row, col } = cell;
+  const wasSelected = state.sel && state.sel.row === row && state.sel.col === col;
+  state.sel = { row, col };
+
+  // Require the cell to already be selected to avoid accidental fills
+  if (!wasSelected) {
+    drawBoard(canvas, state.geom, state.board, state.puzzle, state.notes, state.sel);
+    return;
+  }
+
+  // Only fill notes for empty, non-clue cells
+  if (state.puzzle[row][col] !== 0 || state.board[row][col] !== 0) {
+    drawBoard(canvas, state.geom, state.board, state.puzzle, state.notes, state.sel);
+    return;
+  }
+
+  state.notes[row][col] = candidateNotes(state.board, row, col);
+  drawBoard(canvas, state.geom, state.board, state.puzzle, state.notes, state.sel);
 });
 
 document.addEventListener('keydown', (e) => handleKey(state, e));

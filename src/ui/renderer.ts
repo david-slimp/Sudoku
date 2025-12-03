@@ -30,7 +30,7 @@ function withCtx(canvas: HTMLCanvasElement, dpr: number): CanvasRenderingContext
   return ctx;
 }
 
-export function drawBoard(canvas: HTMLCanvasElement, geom: Geometry, board: Board, puzzle: Board, sel: Selection | null): void {
+export function drawBoard(canvas: HTMLCanvasElement, geom: Geometry, board: Board, puzzle: Board, notes: number[][], sel: Selection | null): void {
   const { gridSize, padding, cell, dpr } = geom;
   const ctx = withCtx(canvas, dpr);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -61,19 +61,37 @@ export function drawBoard(canvas: HTMLCanvasElement, geom: Geometry, board: Boar
     ctx.stroke();
   }
 
-  // Numbers
+  // Numbers and notes
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = `${Math.floor(cell * 0.55)}px system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif`;
   for (let r = 0; r < N; r++) {
     for (let c = 0; c < N; c++) {
       const v = board[r][c];
-      if (v === 0) continue;
       const x = padding + c * cell + cell / 2;
       const y = padding + r * cell + cell / 2;
       const isClue = puzzle[r][c] !== 0;
-      ctx.fillStyle = isClue ? '#e0e0e0' : '#7dd3fc';
-      ctx.fillText(String(v), x, y);
+      if (v !== 0) {
+        ctx.fillStyle = isClue ? '#e0e0e0' : '#7dd3fc';
+        ctx.fillText(String(v), x, y);
+      } else {
+        const nbits = notes?.[r]?.[c] ?? 0;
+        if (nbits) {
+          const sub = cell / 3;
+          ctx.fillStyle = '#888';
+          ctx.font = `${Math.floor(cell * 0.22)}px system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif`;
+          for (let d = 1; d <= 9; d++) {
+            if (nbits & (1 << d)) {
+              const nr = Math.floor((d - 1) / 3);
+              const nc = (d - 1) % 3;
+              const nx = padding + c * cell + nc * sub + sub / 2;
+              const ny = padding + r * cell + nr * sub + sub / 2;
+              ctx.fillText(String(d), nx, ny);
+            }
+          }
+          ctx.font = `${Math.floor(cell * 0.55)}px system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif`;
+        }
+      }
     }
   }
 }

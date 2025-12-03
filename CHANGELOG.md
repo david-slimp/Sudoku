@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.0.4] - 2025-09-11
+
+### Added
+- Pencil-mark notes: per-cell note bitmask, rendered as a mini 3×3 grid inside each cell with small digits
+- Note interactions: left click on a selected cell’s mini-grid toggles notes; middle click auto-fills candidate notes for that empty cell based on row/column/box constraints
+
+### Changed
+- When placing a final value in a cell, the same digit is automatically removed from notes in the related row, column, and 3×3 box
+- Notes are cleared on value placement/removal to keep state consistent
+
 ## [0.0.3] - 2025-09-10
 
 ### Changed

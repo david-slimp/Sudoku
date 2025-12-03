@@ -13,16 +13,16 @@ Sudoku — a modern, player-first Sudoku for the web. Fast generation, smooth pl
 
 ## Play
 
-- Choose a difficulty (Rank 1-9) and start a new puzzle.
+- Choose a difficulty (Level-1, Easy, Medium, Hard, Rank-8) and start a new puzzle.
 - Click/tap a cell to select; press 1–9 to place a digit; 0/Delete clears.
+- Pencil marks: select a cell, then click inside its mini 3×3 to toggle notes; middle-click an already-selected empty cell to auto-fill candidate notes based on row/column/box.
+- When you place a number, that digit is cleared from peer notes in the same row/column/box.
 - Win state triggers when the board matches the solution exactly.
 
 ### Difficulty Rank Levels
-- **rank-1**: For beginners, can be solved using only basic techniques
-- **rank-3**: A gentle introduction to Sudoku
-- **rank-5**: Presents a moderate challenge
-- **rank-7**: For experienced players
-- **rank-9**: The ultimate challenge for Sudoku experts
+- **Level-1**: High-clue beginner puzzles solvable with basic techniques
+- **easy / medium / hard**: Progressive challenge tiers
+- **rank-8**: Tough puzzles for experts
 
 ## Progress & Storage (Local Only)
 
@@ -35,5 +35,5 @@ Sudoku — a modern, player-first Sudoku for the web. Fast generation, smooth pl
 
 ## Development & Docs
 
-- Tech stack: HTML, CSS, TypeScript (Vite), Canvas 2D, Howler (SFX)
+- Tech stack: HTML, CSS, TypeScript (Vite on port 8080), Canvas 2D, Howler (SFX)
 - See [docs/MVP.md](./docs/MVP.md) for the detailed architecture, data model, algorithms, and backlog.
