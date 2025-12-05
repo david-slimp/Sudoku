@@ -11,6 +11,7 @@ const closeNotificationBtn = document.getElementById('notification-close') as HT
 const newGameNotificationBtn = document.getElementById('new-game-notification') as HTMLButtonElement;
 const tipButton = document.getElementById('tip-button') as HTMLButtonElement | null;
 const tipBubble = document.getElementById('tip-bubble') as HTMLElement | null;
+const difficultySelect = document.getElementById('difficulty') as HTMLSelectElement | null;
 const numberRail = document.querySelector('.number-rail');
 
 const tips = [
@@ -279,6 +280,12 @@ init();
 
 document.getElementById('new-game')?.addEventListener('click', () => {
   const diff = getDifficulty();
+  newGame(state, diff);
+});
+
+difficultySelect?.addEventListener('change', () => {
+  const diff = getDifficulty();
+  if (state.isLoading) return;
   newGame(state, diff);
 });
 

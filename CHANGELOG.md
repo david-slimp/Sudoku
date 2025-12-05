@@ -6,6 +6,7 @@
 - Left-side control layout with full-height play area, hover tips, and updated dark high-contrast styling
 - Vertical number rail for mouse/touch entry: buttons 1–9, clear, and auto-notes ("N") to mirror middle-click behavior
 - "A" button to auto-fill current candidate notes for every empty, non-clue cell in one tap
+- Difficulty selector now immediately starts a new game when changed (no extra click needed)
 
 ### Changed
 - Increased control font sizes and contrast for accessibility; responsive layout now adapts sidebar/rail on smaller screens
