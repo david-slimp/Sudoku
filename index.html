@@ -8,23 +8,48 @@
     <link rel="stylesheet" href="./src/styles/style.css" />
   </head>
   <body>
-    <header class="app-header" aria-label="Game Header">
-      <div class="header-left">
-        <h1 class="app-title">Sudoku <span class="version">v0.0.3</span></h1>
+    <div class="app-shell">
+      <aside class="side-menu" aria-label="Game Controls">
+        <div class="brand">
+          <div class="brand-title">Sudoku</div>
+          <div class="brand-version">v0.0.5</div>
+        </div>
         <div id="game-id" class="game-id">Game ID: -</div>
+        <div class="control-group">
+          <label for="difficulty">Difficulty</label>
+          <select id="difficulty" aria-label="Select difficulty">
+            <option value="Level-1">Level-1</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+            <option value="rank-8">Rank-8</option>
+          </select>
+        </div>
+        <button id="new-game" class="primary-action" type="button" aria-label="Start new game">New Game</button>
+        <div class="tip-wrapper">
+          <button id="tip-button" type="button" aria-label="Hover to view a tip">Tips</button>
+          <div id="tip-bubble" class="tip-bubble" role="tooltip">Click a cell, then type 1–9.</div>
+        </div>
+      </aside>
+
+      <div class="number-rail" aria-label="Number selection">
+        <button class="rail-btn" data-value="1">1</button>
+        <button class="rail-btn" data-value="2">2</button>
+        <button class="rail-btn" data-value="3">3</button>
+        <button class="rail-btn" data-value="4">4</button>
+        <button class="rail-btn" data-value="5">5</button>
+        <button class="rail-btn" data-value="6">6</button>
+        <button class="rail-btn" data-value="7">7</button>
+        <button class="rail-btn" data-value="8">8</button>
+        <button class="rail-btn" data-value="9">9</button>
+        <button class="rail-btn rail-clear" data-action="clear">C</button>
+        <button class="rail-btn rail-notes" data-action="notes">N</button>
       </div>
-      <div class="controls" role="group" aria-label="Game Controls">
-        <label for="difficulty" class="sr-only">Difficulty</label>
-        <select id="difficulty" aria-label="Select difficulty">
-          <option value="Level-1">Level-1</option>
-          <option value="easy">Easy</option>
-          <option value="medium">Medium</option>
-          <option value="hard">Hard</option>
-          <option value="rank-8">Rank-8</option>
-        </select>
-        <button id="new-game" type="button" aria-label="Start new game">New Game</button>
-      </div>
-    </header>
+
+      <main class="app-main">
+        <canvas id="board" width="600" height="600" aria-label="Sudoku board" role="img"></canvas>
+      </main>
+    </div>
 
     <div id="notification" class="notification hidden">
       <div class="notification-content">
@@ -36,14 +61,6 @@
         </div>
       </div>
     </div>
-
-    <main class="app-main">
-      <canvas id="board" width="600" height="600" aria-label="Sudoku board" role="img"></canvas>
-    </main>
-
-    <footer class="app-footer">
-      <p>Tips: Click a cell, type 1–9 to place. 0/Delete to clear. Clues are locked.</p>
-    </footer>
 
     <script type="module" src="./src/main.ts"></script>
   </body>

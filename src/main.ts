@@ -9,6 +9,17 @@ const notificationTitle = document.getElementById('notification-title') as HTMLE
 const notificationMessage = document.getElementById('notification-message') as HTMLElement;
 const closeNotificationBtn = document.getElementById('notification-close') as HTMLButtonElement;
 const newGameNotificationBtn = document.getElementById('new-game-notification') as HTMLButtonElement;
+const tipButton = document.getElementById('tip-button') as HTMLButtonElement | null;
+const tipBubble = document.getElementById('tip-bubble') as HTMLElement | null;
+const numberRail = document.querySelector('.number-rail');
+
+const tips = [
+  'Click a cell, then type 1–9 to place. 0/Delete clears.',
+  'Middle-click an empty selected cell to auto-fill pencil marks.',
+  'Clue numbers are locked; only blanks can be edited.',
+  'Use notes to track candidates. Placing a digit clears that note in peers.',
+  'Take your time—there is no penalty for using pencil marks liberally.',
+];
 
 interface AppState {
   puzzle: Board;
@@ -26,6 +37,16 @@ function getDifficulty(): Difficulty {
   const select = document.getElementById('difficulty') as HTMLSelectElement | null;
   const v = (select?.value || 'easy') as Difficulty;
   return v;
+}
+
+function pickTip(): string {
+  return tips[Math.floor(Math.random() * tips.length)];
+}
+
+function updateTip(text?: string): void {
+  const message = text ?? pickTip();
+  if (tipBubble) tipBubble.textContent = message;
+  if (tipButton) tipButton.title = message;
 }
 
 async function newGame(state: AppState, difficulty: Difficulty): Promise<void> {
@@ -54,6 +75,7 @@ async function newGame(state: AppState, difficulty: Difficulty): Promise<void> {
     // Update game ID display
     updateGameIdDisplay(game.gid);
     drawBoard(canvas, state.geom, state.board, state.puzzle, state.notes, state.sel);
+    updateTip();
     
   } catch (error) {
     const errorMsg = `Failed to load game: ${error instanceof Error ? error.message : 'Unknown error'}`;
@@ -245,6 +267,8 @@ async function init() {
       hideNotification();
     }
   });
+
+  updateTip();
   
   // Start the first game
   await newGame(state, state.difficulty);
@@ -256,6 +280,20 @@ init();
 document.getElementById('new-game')?.addEventListener('click', () => {
   const diff = getDifficulty();
   newGame(state, diff);
+});
+
+numberRail?.addEventListener('click', (e) => {
+  const target = e.target as HTMLElement;
+  if (!target.classList.contains('rail-btn')) return;
+  const value = target.getAttribute('data-value');
+  const action = target.getAttribute('data-action');
+  if (value) {
+    placeValue(state, Number(value));
+  } else if (action === 'clear') {
+    placeValue(state, 0);
+  } else if (action === 'notes') {
+    autoNotes(state);
+  }
 });
 
 window.addEventListener('resize', () => {
@@ -333,6 +371,33 @@ function clearValueFromPeerNotes(notes: number[][], row: number, col: number, va
       notes[rr][cc] = notes[rr][cc] & mask;
     }
   }
+}
+
+function placeValue(state: AppState, value: number): void {
+  if (!state.sel) return;
+  const { row, col } = state.sel;
+  if (state.puzzle[row][col] !== 0) return;
+  state.board[row][col] = value;
+  state.notes[row][col] = 0;
+  if (value !== 0) {
+    clearValueFromPeerNotes(state.notes, row, col, value);
+    play('place');
+  } else {
+    play('toggle');
+  }
+  drawBoard(canvas, state.geom, state.board, state.puzzle, state.notes, state.sel);
+  checkWinCondition(state);
+}
+
+function autoNotes(state: AppState): void {
+  if (!state.sel) return;
+  const { row, col } = state.sel;
+  if (state.puzzle[row][col] !== 0 || state.board[row][col] !== 0) {
+    drawBoard(canvas, state.geom, state.board, state.puzzle, state.notes, state.sel);
+    return;
+  }
+  state.notes[row][col] = candidateNotes(state.board, row, col);
+  drawBoard(canvas, state.geom, state.board, state.puzzle, state.notes, state.sel);
 }
 
 canvas.addEventListener('click', (e) => {

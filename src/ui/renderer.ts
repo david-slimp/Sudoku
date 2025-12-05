@@ -10,9 +10,12 @@ export interface Geometry {
 
 export function setupCanvas(canvas: HTMLCanvasElement): Geometry {
   const dpr = Math.max(1, Math.floor(window.devicePixelRatio || 1));
-  const size = Math.min(window.innerWidth * 0.9, window.innerHeight * 0.9);
-  const padding = 16;
-  const gridSize = Math.max(100, Math.floor(size));
+  const container = canvas.parentElement;
+  const availableWidth = container ? container.clientWidth : window.innerWidth;
+  const availableHeight = container ? container.clientHeight : window.innerHeight;
+  const size = Math.min(availableWidth * 0.94, availableHeight * 0.94);
+  const padding = 18;
+  const gridSize = Math.max(120, Math.floor(size));
   // set CSS size
   canvas.style.width = `${gridSize}px`;
   canvas.style.height = `${gridSize}px`;

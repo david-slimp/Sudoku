@@ -1,6 +1,16 @@
 # Changelog
 
-## [0.0.4] - 2025-09-11
+## [0.0.5] - 2025-12-05
+
+### Added
+- Left-side control layout with full-height play area, hover tips, and updated dark high-contrast styling
+- Vertical number rail for mouse/touch entry: buttons 1–9, clear, and auto-notes ("N") to mirror middle-click behavior
+
+### Changed
+- Increased control font sizes and contrast for accessibility; responsive layout now adapts sidebar/rail on smaller screens
+- Canvas sizing now respects the available container alongside the sidebar for better fit
+
+## [0.0.4] - 2025-12-02
 
 ### Added
 - Pencil-mark notes: per-cell note bitmask, rendered as a mini 3×3 grid inside each cell with small digits
