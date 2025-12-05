@@ -26,6 +26,7 @@ body {
   gap: 20px;
   position: sticky;
   top: 0;
+  z-index: 10;
 }
 
 .number-rail {
@@ -208,7 +209,7 @@ select#difficulty:focus {
   line-height: 1.5;
   font-size: 1.05rem;
   pointer-events: none;
-  z-index: 2000;
+  z-index: 20000;
 }
 
 .tip-wrapper:hover .tip-bubble {

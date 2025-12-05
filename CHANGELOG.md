@@ -12,7 +12,7 @@
 - Increased control font sizes and contrast for accessibility; responsive layout now adapts sidebar/rail on smaller screens
 - Canvas sizing now respects the available container alongside the sidebar for better fit
 - Board and note rendering tightened to minimize padding and enlarge note digits for maximum play-area usage
-- Tips bubble now renders above surrounding controls to avoid being hidden by the number rail
+- Tips bubble now renders above surrounding controls to avoid being hidden by the number rail (z-index corrected)
 
 ## [0.0.4] - 2025-12-02
 
