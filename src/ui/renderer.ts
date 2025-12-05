@@ -13,8 +13,8 @@ export function setupCanvas(canvas: HTMLCanvasElement): Geometry {
   const container = canvas.parentElement;
   const availableWidth = container ? container.clientWidth : window.innerWidth;
   const availableHeight = container ? container.clientHeight : window.innerHeight;
-  const size = Math.min(availableWidth * 0.94, availableHeight * 0.94);
-  const padding = 18;
+  const size = Math.min(availableWidth, availableHeight) * 0.99;
+  const padding = 8;
   const gridSize = Math.max(120, Math.floor(size));
   // set CSS size
   canvas.style.width = `${gridSize}px`;
@@ -82,7 +82,7 @@ export function drawBoard(canvas: HTMLCanvasElement, geom: Geometry, board: Boar
         if (nbits) {
           const sub = cell / 3;
           ctx.fillStyle = '#888';
-          ctx.font = `${Math.floor(cell * 0.22)}px system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif`;
+          ctx.font = `${Math.floor(cell * 0.28)}px system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif`;
           for (let d = 1; d <= 9; d++) {
             if (nbits & (1 << d)) {
               const nr = Math.floor((d - 1) / 3);

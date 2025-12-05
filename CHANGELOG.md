@@ -5,10 +5,12 @@
 ### Added
 - Left-side control layout with full-height play area, hover tips, and updated dark high-contrast styling
 - Vertical number rail for mouse/touch entry: buttons 1–9, clear, and auto-notes ("N") to mirror middle-click behavior
+- "A" button to auto-fill current candidate notes for every empty, non-clue cell in one tap
 
 ### Changed
 - Increased control font sizes and contrast for accessibility; responsive layout now adapts sidebar/rail on smaller screens
 - Canvas sizing now respects the available container alongside the sidebar for better fit
+- Board and note rendering tightened to minimize padding and enlarge note digits for maximum play-area usage
 
 ## [0.0.4] - 2025-12-02
 

@@ -293,6 +293,8 @@ numberRail?.addEventListener('click', (e) => {
     placeValue(state, 0);
   } else if (action === 'notes') {
     autoNotes(state);
+  } else if (action === 'all-notes') {
+    fillAllNotes(state);
   }
 });
 
@@ -398,6 +400,24 @@ function autoNotes(state: AppState): void {
   }
   state.notes[row][col] = candidateNotes(state.board, row, col);
   drawBoard(canvas, state.geom, state.board, state.puzzle, state.notes, state.sel);
+}
+
+function fillAllNotes(state: AppState): void {
+  let touched = false;
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (state.puzzle[r][c] !== 0) continue; // clue, skip
+      if (state.board[r][c] !== 0) continue; // already filled
+      const notesMask = candidateNotes(state.board, r, c);
+      if (state.notes[r][c] !== notesMask) {
+        state.notes[r][c] = notesMask;
+        touched = true;
+      }
+    }
+  }
+  if (touched) {
+    drawBoard(canvas, state.geom, state.board, state.puzzle, state.notes, state.sel);
+  }
 }
 
 canvas.addEventListener('click', (e) => {
