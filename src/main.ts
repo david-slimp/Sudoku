@@ -13,6 +13,12 @@ const tipButton = document.getElementById('tip-button') as HTMLButtonElement | n
 const tipBubble = document.getElementById('tip-bubble') as HTMLElement | null;
 const difficultySelect = document.getElementById('difficulty') as HTMLSelectElement | null;
 const numberRail = document.querySelector('.number-rail');
+const settingsButton = document.getElementById('settings-button') as HTMLButtonElement | null;
+const settingsModal = document.getElementById('settings-modal') as HTMLElement | null;
+const settingsClose = document.getElementById('settings-close') as HTMLButtonElement | null;
+const settingsLoad = document.getElementById('settings-load') as HTMLButtonElement | null;
+const settingsInput = document.getElementById('settings-game-id') as HTMLInputElement | null;
+const settingsError = document.getElementById('settings-error') as HTMLElement | null;
 
 const tips = [
   'Click a cell, then type 1–9 to place. 0/Delete clears.',
@@ -50,6 +56,22 @@ function updateTip(text?: string): void {
   if (tipButton) tipButton.title = message;
 }
 
+function applyGameToState(state: AppState, game: { gid: string; difficulty: Difficulty; puzzle: string; solution: string }): void {
+  state.puzzle = stringToBoard(game.puzzle);
+  state.solution = stringToBoard(game.solution);
+  state.board = cloneBoard(state.puzzle);
+  state.notes = createEmptyBoard();
+  state.sel = null;
+  state.difficulty = game.difficulty;
+  state.currentGameId = game.gid;
+  if (difficultySelect) {
+    difficultySelect.value = game.difficulty;
+  }
+  updateGameIdDisplay(game.gid);
+  drawBoard(canvas, state.geom, state.board, state.puzzle, state.notes, state.sel);
+  updateTip();
+}
+
 async function newGame(state: AppState, difficulty: Difficulty): Promise<void> {
   state.isLoading = true;
   try {
@@ -65,19 +87,7 @@ async function newGame(state: AppState, difficulty: Difficulty): Promise<void> {
 
     console.log('Game loaded successfully:', game.gid);
     
-    state.puzzle = stringToBoard(game.puzzle);
-    state.solution = stringToBoard(game.solution);
-    state.board = cloneBoard(state.puzzle);
-    state.notes = createEmptyBoard();
-    state.sel = null;
-    state.difficulty = difficulty;
-    state.currentGameId = game.gid;
-    
-    // Update game ID display
-    updateGameIdDisplay(game.gid);
-    drawBoard(canvas, state.geom, state.board, state.puzzle, state.notes, state.sel);
-    updateTip();
-    
+    applyGameToState(state, game);
   } catch (error) {
     const errorMsg = `Failed to load game: ${error instanceof Error ? error.message : 'Unknown error'}`;
     console.error('Error loading new game:', error);
@@ -91,6 +101,30 @@ function updateGameIdDisplay(gid: string): void {
   const gameIdElement = document.getElementById('game-id');
   if (gameIdElement) {
     gameIdElement.textContent = `Game ID: ${gid}`;
+  }
+}
+
+async function loadGameById(state: AppState, gid: string): Promise<void> {
+  const trimmed = gid.trim();
+  if (!trimmed) {
+    if (settingsError) settingsError.textContent = 'Please enter a Game ID.';
+    return;
+  }
+  state.isLoading = true;
+  if (settingsError) settingsError.textContent = '';
+  try {
+    const game = await gameService.getGameByGid(trimmed);
+    if (!game) {
+      if (settingsError) settingsError.textContent = 'No game found with that ID.';
+      return;
+    }
+    applyGameToState(state, game);
+    closeSettingsModal();
+  } catch (error) {
+    if (settingsError) settingsError.textContent = 'Failed to load game. Please try again.';
+    console.error('Error loading game by ID:', error);
+  } finally {
+    state.isLoading = false;
   }
 }
 
@@ -252,6 +286,21 @@ const state: AppState = {
   isLoading: false
 };
 
+function openSettingsModal(): void {
+  if (!settingsModal) return;
+  settingsModal.classList.remove('hidden');
+  if (settingsInput) {
+    settingsInput.focus();
+    settingsInput.select();
+  }
+  if (settingsError) settingsError.textContent = '';
+}
+
+function closeSettingsModal(): void {
+  if (!settingsModal) return;
+  settingsModal.classList.add('hidden');
+}
+
 // Initialize the game
 async function init() {
   // Set up notification event listeners
@@ -281,6 +330,37 @@ init();
 document.getElementById('new-game')?.addEventListener('click', () => {
   const diff = getDifficulty();
   newGame(state, diff);
+});
+
+settingsButton?.addEventListener('click', () => {
+  openSettingsModal();
+});
+
+settingsClose?.addEventListener('click', () => {
+  closeSettingsModal();
+});
+
+settingsModal?.addEventListener('click', (e) => {
+  if (e.target === settingsModal) {
+    closeSettingsModal();
+  }
+});
+
+settingsLoad?.addEventListener('click', () => {
+  if (settingsInput) {
+    loadGameById(state, settingsInput.value);
+  }
+});
+
+settingsInput?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    if (settingsInput) {
+      loadGameById(state, settingsInput.value);
+    }
+  } else if (e.key === 'Escape') {
+    closeSettingsModal();
+  }
 });
 
 difficultySelect?.addEventListener('change', () => {
